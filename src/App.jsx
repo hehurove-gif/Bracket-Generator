@@ -126,7 +126,7 @@ export default function App() {
         <p className="mt-3">
           Developed by{' '}
           <a href="https://hetor.dev" className="font-semibold text-cyan-300 hover:underline">
-            hetor.dev
+            Hetor
           </a>
         </p>
       </footer>
