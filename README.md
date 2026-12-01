@@ -33,9 +33,7 @@ La lógica vive en `src/lib/engine.js` (sin UI, con pruebas en `tests/`).
 
 Hoy se sirve en la raíz con `wrangler.jsonc` (`npx wrangler deploy`, Build command `npm run build`).
 
-### Cuando `hetor.dev` esté en Cloudflare (hetor.dev/tools/bracket)
+## hetor.dev/tools/bracket
 
-1. Worker `bracket` → Settings → Build: variable `VITE_BASE_PATH=/tools/bracket/` y Deploy command `npx wrangler deploy -c wrangler.domain.jsonc`.
-2. Despliega de nuevo. La ruta `hetor.dev/tools/bracket*` tiene prioridad sobre el Worker de Hetor.
+`wrangler.jsonc` publica la app en `https://hetor.dev/tools/bracket/` y la mantiene en su URL `workers.dev`. `worker.js` quita el prefijo antes de buscar cada archivo. No requiere variables ni cambios en el panel (Deploy command: `npx wrangler deploy`).
 
-Probar en local: `VITE_BASE_PATH=/tools/bracket/ npm run build`.
