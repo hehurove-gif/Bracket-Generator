@@ -31,7 +31,7 @@ La lógica vive en `src/lib/engine.js` (sin UI, con pruebas en `tests/`).
 
 ## Deploy en Cloudflare
 
-Hoy se sirve en la raíz con `wrangler.jsonc` (`npx wrangler deploy`, Build command `npm run build`).
+El Worker se publica en `hetor.dev/tools/bracket/` y tiene también su URL `workers.dev`. `wrangler.jsonc` configura la ruta y el fallback de la SPA; despliega con `npx wrangler deploy` después de ejecutar `npm run build`.
 
 ## hetor.dev/tools/bracket
 
