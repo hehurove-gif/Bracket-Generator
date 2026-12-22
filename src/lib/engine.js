@@ -252,6 +252,8 @@ export function resolve(t, play = null) {
     m.winner = null;
     m.loser = null;
     m.draw = false;
+    const prevLive = m.live || null; // «en juego»: solo se conserva mientras el partido siga listo con los mismos jugadores
+    m.live = null;
 
     let a;
     let b;
@@ -297,6 +299,7 @@ export function resolve(t, play = null) {
     }
     if (m.rec && (m.rec.a !== a || m.rec.b !== b)) clearScores(m); // cambió quién juega: el marcador ya no vale
     m.status = 'ready';
+    if (prevLive && prevLive.a === a && prevLive.b === b) m.live = prevLive;
     const dqA = dq.has(a);
     const dqB = dq.has(b);
     if (play && m.scoreA == null && !dqA && !dqB) play(m); // simulación: se juega en esta misma pasada
@@ -320,6 +323,7 @@ export function resolve(t, play = null) {
       m.winner = dqA ? b : a;
       m.loser = dqA ? a : b;
     }
+    if (m.status !== 'ready') m.live = null; // terminado (o decidido por forfeit): ya no está en juego
   }
   return t;
 }
@@ -339,6 +343,28 @@ export function setScore(t, matchId, scoreA, scoreB) {
   m.rec = { a: m.a, b: m.b };
   return resolve(next);
 }
+
+/* «Iniciar match»: marca un partido listo como en juego (`m.live = { a, b, at }`). Puede haber varios a la vez
+   (varias estaciones). Si cambian los jugadores o el partido termina, `resolve` lo quita solo. */
+export function startMatch(t, matchId, now = Date.now()) {
+  const next = clone(t);
+  resolve(next);
+  const m = next.matches.find((x) => x.id === matchId);
+  if (!m || m.status !== 'ready' || m.live) return t;
+  m.live = { a: m.a, b: m.b, at: now };
+  return next;
+}
+
+/* Cancela el inicio (por si se pulsó por error o los jugadores no llegaron a sentarse). */
+export function stopMatch(t, matchId) {
+  const next = clone(t);
+  const m = next.matches.find((x) => x.id === matchId);
+  if (!m || !m.live) return t;
+  m.live = null;
+  return resolve(next);
+}
+
+export const isLive = (m) => m.status === 'ready' && !!m.live;
 
 export function clearMatch(t, matchId) {
   const next = clone(t);
@@ -368,7 +394,10 @@ export const isDQ = (t, playerId) => (t.dq || []).includes(playerId);
 export function resetResults(t) {
   const next = clone(t);
   next.dq = [];
-  next.matches.forEach(clearScores);
+  next.matches.forEach((m) => {
+    clearScores(m);
+    m.live = null;
+  });
   if (next.format === 'swiss') next.matches = next.matches.filter((m) => m.round === 1);
   return resolve(next);
 }

@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from 'react';
-import { autoPlay, clearMatch, isFinished, progress, resetResults, setDQ, setScore, swapSlots, swissNextRound } from '../lib/engine.js';
+import { autoPlay, clearMatch, isFinished, progress, resetResults, setDQ, setScore, startMatch, stopMatch, swapSlots, swissNextRound } from '../lib/engine.js';
 import { encodeShare, toCompact } from '../lib/storage.js';
 import { FORMAT_LABEL, boLabel, download, isElimination, maps } from '../lib/helpers.js';
 import TournamentBody from './TournamentBody.jsx';
@@ -78,6 +78,10 @@ export default function TournamentView({ item, onChange, onBack, onEdit }) {
     if (sim) return;
     setEditing(m.id);
   };
+  // «Iniciar match»: el partido pasa a «en juego» (se puede cancelar desde el marcador).
+  const start = (m) => {
+    if (!sim) update(startMatch(t, m.id));
+  };
   const editingMatch = editing ? t.matches.find((m) => m.id === editing) : null;
 
   return (
@@ -141,6 +145,7 @@ export default function TournamentView({ item, onChange, onBack, onEdit }) {
         t={shown}
         readOnly={!!sim}
         onOpen={open}
+        onStart={sim ? undefined : start}
         onNextRound={() => update(swissNextRound(t))}
         onSwap={isElimination(t) && !sim ? swap : undefined}
         allowBye
@@ -157,6 +162,8 @@ export default function TournamentView({ item, onChange, onBack, onEdit }) {
           colors={colors}
           onClose={() => setEditing(null)}
           onDQ={dq}
+          onStart={() => update(startMatch(t, editingMatch.id))}
+          onStop={() => update(stopMatch(t, editingMatch.id))}
           onSave={(a, b) => update(setScore(t, editingMatch.id, a, b))}
           onClear={() => update(clearMatch(t, editingMatch.id))}
         />

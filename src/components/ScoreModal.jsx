@@ -1,4 +1,19 @@
 import { useEffect, useRef, useState } from 'react';
+import { isLive } from '../lib/engine.js';
+
+/* Tiempo transcurrido desde `at` (ms) como m:ss; se refresca cada segundo mientras haya un inicio. */
+function useElapsed(at) {
+  const [now, setNow] = useState(() => Date.now());
+  useEffect(() => {
+    if (!at) return undefined;
+    setNow(Date.now());
+    const id = setInterval(() => setNow(Date.now()), 1000);
+    return () => clearInterval(id);
+  }, [at]);
+  if (!at) return '';
+  const sec = Math.max(0, Math.floor((now - at) / 1000));
+  return `${Math.floor(sec / 60)}:${String(sec % 60).padStart(2, '0')}`;
+}
 
 function Stepper({ label, seed, color, value, onChange, max, win }) {
   return (
@@ -17,13 +32,15 @@ function Stepper({ label, seed, color, value, onChange, max, win }) {
 }
 
 /* Marcador de un partido, con DQ. `onDQ(jugador, on, partido)` devuelve true si se aplicó (puede pedir confirmación). */
-export default function ScoreModal({ m, t, names, seeds, colors, onSave, onClear, onDQ, onClose }) {
+export default function ScoreModal({ m, t, names, seeds, colors, onSave, onClear, onDQ, onStart, onStop, onClose }) {
   const bestOf = m.bo;
   const need = Math.ceil(bestOf / 2);
   const draws = t.settings.allowDraw && (t.format === 'roundrobin' || t.format === 'swiss');
   const [a, setA] = useState(m.scoreA ?? 0);
   const [b, setB] = useState(m.scoreB ?? 0);
   const ref = useRef(null);
+  const live = isLive(m);
+  const elapsed = useElapsed(live ? m.live.at : null);
   const max = bestOf === 1 ? 1 : need;
   const cap = draws ? 99 : max;
 
@@ -82,6 +99,24 @@ export default function ScoreModal({ m, t, names, seeds, colors, onSave, onClear
           </>
         ) : (
           <>
+            {m.status === 'ready' && (onStart || onStop) && (
+              <div className={`flex items-center gap-2 rounded-xl border p-3 ${live ? 'border-amber-400/60 bg-amber-400/10' : 'border-slate-800'}`}>
+                {live ? (
+                  <>
+                    <p role="status" className="min-w-0 flex-1 text-sm font-bold text-amber-300">
+                      <span aria-hidden="true" className="motion-safe:animate-pulse">●</span> Match en juego
+                      <span className="ml-2 font-mono font-normal text-amber-200">{elapsed}</span>
+                    </p>
+                    <button type="button" className="btn !py-1 text-xs" onClick={onStop}>Cancelar inicio</button>
+                  </>
+                ) : (
+                  <>
+                    <p className="min-w-0 flex-1 text-xs text-slate-400">Cuando los dos jugadores estén listos en su estación.</p>
+                    <button type="button" className="btn btn-primary" onClick={onStart}>▶ Iniciar match</button>
+                  </>
+                )}
+              </div>
+            )}
             <div className="flex gap-3">
               <Stepper label={names.get(m.a)} seed={seeds.get(m.a)} color={colors.get(m.a)} value={a} onChange={setA} max={cap} win={a > b} />
               <Stepper label={names.get(m.b)} seed={seeds.get(m.b)} color={colors.get(m.b)} value={b} onChange={setB} max={cap} win={b > a} />

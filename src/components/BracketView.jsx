@@ -9,11 +9,13 @@ const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
 
 /* Lienzo del bracket: se arrastra para moverlo, rueda / pellizco / botones para el zoom,
    y se puede pasar a pantalla completa (útil para proyectarlo o para stream). */
-/* `onSwap` activa el arrastre de nombres: agarra a un jugador en cualquier ronda donde aparezca y suéltalo sobre
-   otro jugador (también en cualquier ronda) o sobre un lugar de BYE: se intercambian sus lugares de entrada al
-   bracket. Con ratón empieza al mover; en pantallas táctiles hay que mantener pulsado un momento (si no, el
-   dedo mueve el lienzo). */
-export default function BracketView({ t, names, seeds, colors, hl, setHl, onOpen, onSwap, allowBye, readOnly, height = '70vh' }) {
+/* `onSwap` habilita el arrastre de nombres, pero solo cuando se activa «✥ Mover jugadores» (apagado por defecto):
+   así el lienzo siempre se puede mover desde cualquier punto, incluso encima de una tarjeta, y un arrastre
+   accidental nunca deja la interfaz «agarrada». Con el modo activo, agarra a un jugador en cualquier ronda donde
+   aparezca y suéltalo sobre otro jugador (también en cualquier ronda) o sobre un lugar de BYE: se intercambian sus
+   lugares de entrada al bracket. Con ratón empieza al mover; en pantallas táctiles hay que mantener pulsado un
+   momento. Esc, clic derecho, soltar fuera de un destino o perder el foco de la ventana cancelan el arrastre. */
+export default function BracketView({ t, names, seeds, colors, hl, setHl, onOpen, onStart, onSwap, allowBye, readOnly, height = '70vh' }) {
   const layout = useMemo(() => computeLayout(t), [t]);
   const byId = useMemo(() => new Map(t.matches.map((m) => [m.id, m])), [t]);
   const dqSet = useMemo(() => new Set(t.dq || []), [t]);
@@ -25,7 +27,8 @@ export default function BracketView({ t, names, seeds, colors, hl, setHl, onOpen
   const travel = useRef(0);
   const pinch = useRef(0);
   const fitted = useRef('');
-  const canDrag = !!onSwap;
+  const [moveMode, setMoveMode] = useState(false);
+  const canDrag = !!onSwap && moveMode;
   const [drag, setDrag] = useState(null); // { id, x, y, over }
   const dragRef = useRef(null);
   const pending = useRef(null);
@@ -75,6 +78,10 @@ export default function BracketView({ t, names, seeds, colors, hl, setHl, onOpen
   useEffect(() => {
     if (full) fit();
   }, [full, fit]);
+
+  useEffect(() => {
+    if (!onSwap) setMoveMode(false); // p. ej. al entrar en simulación
+  }, [onSwap]);
 
   const zoomBy = (f) =>
     setView((v) => {
@@ -199,15 +206,20 @@ export default function BracketView({ t, names, seeds, colors, hl, setHl, onOpen
     const up = (e) => end(e, true);
     const cancel = (e) => end(e, false);
     const key = (e) => e.key === 'Escape' && end({ clientX: -1, clientY: -1 }, false);
+    const abort = () => end({ clientX: -1, clientY: -1 }, false); // clic derecho o ventana sin foco: nunca queda «agarrado»
     window.addEventListener('pointermove', move, { passive: false });
     window.addEventListener('pointerup', up);
     window.addEventListener('pointercancel', cancel);
     window.addEventListener('keydown', key);
+    window.addEventListener('contextmenu', abort);
+    window.addEventListener('blur', abort);
     return () => {
       window.removeEventListener('pointermove', move);
       window.removeEventListener('pointerup', up);
       window.removeEventListener('pointercancel', cancel);
       window.removeEventListener('keydown', key);
+      window.removeEventListener('contextmenu', abort);
+      window.removeEventListener('blur', abort);
     };
   }, [dragId]);
 
@@ -231,10 +243,32 @@ export default function BracketView({ t, names, seeds, colors, hl, setHl, onOpen
     if (travel.current > 6) return; // fue un arrastre, no un clic
     onOpenRef.current?.(m);
   }, []);
+  const onStartRef = useRef(onStart);
+  onStartRef.current = onStart;
+  const start = useCallback((m) => {
+    if (travel.current > 6) return;
+    onStartRef.current?.(m);
+  }, []);
+
+  const toggleMove = () => {
+    cancelPending();
+    setMoveMode((v) => !v);
+  };
 
   return (
     <div ref={wrapRef} className={`relative flex flex-col overflow-hidden rounded-2xl border border-slate-800 bg-slate-950/60 ${full ? 'bg-slate-950' : ''}`}>
       <div className="order-first flex items-center justify-end gap-1 border-b border-slate-800 bg-slate-900/60 p-1">
+        {onSwap && (
+          <button
+            type="button"
+            className={`btn mr-auto ${moveMode ? '!border-amber-300 !bg-amber-400 !text-slate-950 hover:!bg-amber-300' : 'btn-ghost'}`}
+            aria-pressed={moveMode}
+            onClick={toggleMove}
+            title="Activa este modo para arrastrar un nombre sobre otro y cambiarlos de lugar. Apagado, el lienzo se mueve desde cualquier punto."
+          >
+            <span aria-hidden="true">✥</span> Mover jugadores{moveMode ? ': activado' : ''}
+          </button>
+        )}
         <button type="button" className="btn btn-ghost !px-2.5" onClick={() => zoomBy(1 / 1.25)} aria-label="Alejar">−</button>
         <span className="w-11 text-center font-mono text-xs text-slate-400">{Math.round(view.k * 100)}%</span>
         <button type="button" className="btn btn-ghost !px-2.5" onClick={() => zoomBy(1.25)} aria-label="Acercar">+</button>
@@ -299,6 +333,7 @@ export default function BracketView({ t, names, seeds, colors, hl, setHl, onOpen
               hlB={!!hl && m.b === hl}
               setHl={hoverHl}
               onOpen={open}
+              onStart={onStart && !readOnly ? start : undefined}
               readOnly={readOnly}
               canDrag={canDrag}
               allowBye={allowBye}
@@ -326,7 +361,8 @@ export default function BracketView({ t, names, seeds, colors, hl, setHl, onOpen
       {!full && (
         <p className="border-t border-slate-800 px-3 py-1.5 text-[11px] text-slate-500">
           Arrastra el fondo para mover · rueda o pellizco para el zoom · pasa el cursor sobre un jugador para seguir su camino
-          {canDrag && ' · arrastra un nombre sobre otro para cambiarlos de lugar'}
+          {onSwap && !moveMode && ' · «Mover jugadores» para cambiar a alguien de lugar'}
+          {canDrag && ' · Modo mover jugadores: arrastra un nombre sobre otro (Esc cancela) · apágalo para mover el lienzo desde cualquier punto'}
         </p>
       )}
     </div>

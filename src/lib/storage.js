@@ -1,6 +1,6 @@
 /* Guardado local (localStorage) y compartir por enlace/archivo. Nada sale del navegador:
    el enlace lleva el torneo completo dentro del "#", que ni siquiera se envía a ningún servidor. */
-import { DEFAULT_SETTINGS, MAX_PLAYERS, applyOverrides, createTournament, setScore, slotOverrides, swissCanAdvance, swissNextRound, resolve } from './engine.js';
+import { DEFAULT_SETTINGS, MAX_PLAYERS, applyOverrides, createTournament, setScore, slotOverrides, startMatch, swissCanAdvance, swissNextRound, resolve } from './engine.js';
 
 const KEY = 'bracket:v1';
 
@@ -38,6 +38,7 @@ export function toCompact(t) {
     r: t.matches.filter((m) => m.scoreA != null && m.scoreB != null).map((m) => [m.id, m.scoreA, m.scoreB]),
     ...(slotOverrides(t).length ? { x: slotOverrides(t) } : {}), // jugadores movidos a mano
     ...(t.dq?.length ? { d: t.dq } : {}), // descalificados
+    ...(t.matches.some((m) => m.live) ? { l: t.matches.filter((m) => m.live).map((m) => [m.id, m.live.at]) } : {}), // en juego
   };
 }
 
@@ -78,6 +79,11 @@ export function fromCompact(c) {
       changed = true;
     }
     if (!changed) break;
+  }
+  // Partidos que estaban en juego (los que ya terminaron o cambiaron de jugadores simplemente no aplican).
+  for (const entry of Array.isArray(c.l) ? c.l : []) {
+    const [id, at] = Array.isArray(entry) ? entry : [];
+    if (typeof id === 'string' && Number.isFinite(at)) t = startMatch(t, id, at);
   }
   return t;
 }

@@ -1,5 +1,5 @@
 import { memo } from 'react';
-import { BYE } from '../lib/engine.js';
+import { BYE, isLive } from '../lib/engine.js';
 import { CARD_H, CARD_W } from '../lib/layout.js';
 
 function slotLabel(src, m) {
@@ -47,7 +47,7 @@ function Row({ id, score, isWinner, isLoser, names, seeds, colors, active, setHl
 
 /* Tarjeta de un partido. En el bracket va en posición absoluta (x, y); en listas ocupa todo el ancho.
    Está memorizada: pasar el cursor sobre un jugador solo vuelve a pintar las tarjetas donde aparece. */
-function MatchCard({ m, names, seeds, colors, hlA, hlB, setHl, onOpen, readOnly, canDrag, allowBye, dropA, dropB, dqA, dqB, x, y }) {
+function MatchCard({ m, names, seeds, colors, hlA, hlB, setHl, onOpen, onStart, readOnly, canDrag, allowBye, dropA, dropB, dqA, dqB, x, y }) {
   const fixed = x != null;
   const clickable = !readOnly && (m.status === 'ready' || m.status === 'done');
   const dim = m.status === 'bye' || m.status === 'skipped';
@@ -55,7 +55,8 @@ function MatchCard({ m, names, seeds, colors, hlA, hlB, setHl, onOpen, readOnly,
   const winnerB = m.status === 'done' && !m.draw && m.winner === m.b;
   // Casillas de entrada (primera ronda) donde se puede soltar a alguien; los BYE solo si se permite.
   const slotFor = (src, side) => (canDrag && (src?.t === 'p' || (allowBye && src?.t === 'bye')) ? `${m.id}:${side}` : null);
-  const border = m.status === 'ready' ? 'border-cyan-400/50' : m.status === 'done' ? 'border-slate-600' : 'border-slate-800';
+  const live = isLive(m);
+  const border = live ? 'border-amber-400' : m.status === 'ready' ? 'border-cyan-400/50' : m.status === 'done' ? 'border-slate-600' : 'border-slate-800';
 
   return (
     <div
@@ -75,7 +76,20 @@ function MatchCard({ m, names, seeds, colors, hlA, hlB, setHl, onOpen, readOnly,
           {m.bo > 1 && <span className="ml-1.5 text-slate-600">Bo{m.bo}</span>}
         </span>
         <span>
-          {m.status === 'ready' && <span className="text-cyan-300">● por jugar</span>}
+          {live && <span className="font-bold text-amber-300 motion-safe:animate-pulse">● en juego</span>}
+          {m.status === 'ready' && !live && (onStart && !readOnly ? (
+            // Atajo solo para ratón/táctil: quien usa teclado o lector de pantalla inicia el match desde el marcador (Enter).
+            <span
+              aria-hidden="true"
+              data-start={m.id}
+              onClick={(e) => { e.stopPropagation(); onStart(m); }}
+              className="cursor-pointer rounded bg-cyan-500 px-1.5 font-bold text-slate-950 hover:bg-cyan-300"
+            >
+              ▶ Iniciar
+            </span>
+          ) : (
+            <span className="text-cyan-300">● por jugar</span>
+          ))}
           {m.status === 'done' && m.draw && 'empate'}
           {m.forfeit && <span className="text-red-300">forfeit</span>}
           {m.status === 'skipped' && 'no necesario'}

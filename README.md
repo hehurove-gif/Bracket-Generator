@@ -11,7 +11,8 @@ Hecho con React, Vite y Tailwind CSS. Parte de las herramientas gratuitas de Het
 - **Simular**: prueba cómo terminaría el torneo con tu seeding (con control de "sorpresas") antes de crearlo, o simula lo que falta de un torneo en curso y decide si conservarlo o descartarlo.
 - **Series (Bo) por etapa**: rondas iniciales al mejor de 3 y rondas avanzadas al mejor de 5 (por defecto), con opción de Bo7; tú eliges desde qué ronda empiezan las "avanzadas" (cuartos, semis o final). Grand Finals, reset y 3er lugar siempre son avanzadas. Cada partido muestra su Bo.
 - **Marcadores**: empates en round robin/suizo. Si corriges un resultado, lo que dependía de él se reinicia solo.
-- **Arrastrar nombres**: en eliminación simple/doble puedes arrastrar a un jugador (desde cualquier ronda donde aparezca) sobre otro (o sobre un lugar de BYE) para intercambiarlos y adaptar el bracket a mano. Con ratón empieza al mover; en táctil, con pulsación larga. Si el cambio borra resultados pide confirmación y se puede deshacer. En la vista previa de la configuración intercambia los seeds. Los cambios se conservan al compartir/exportar.
+- **Arrastrar nombres**: en eliminación simple/doble, activa «✥ Mover jugadores» en la barra del bracket y arrastra a un jugador (desde cualquier ronda donde aparezca) sobre otro (o sobre un lugar de BYE) para intercambiarlos y adaptar el bracket a mano. Está apagado por defecto para que el lienzo siempre se pueda mover desde cualquier punto. Con ratón empieza al mover; en táctil, con pulsación larga. Esc, clic derecho o soltar fuera de un destino cancelan. Si el cambio borra resultados pide confirmación y se puede deshacer. En la vista previa de la configuración intercambia los seeds. Los cambios se conservan al compartir/exportar.
+- **Iniciar match**: botón «▶ Iniciar» en cada partido listo (o «▶ Iniciar match» en el marcador) para marcarlo como «en juego»; el marcador muestra un cronómetro y se puede cancelar el inicio. Puede haber varios partidos en juego a la vez, se guarda y viaja en el enlace.
 - **Editar el torneo**: botón "✎ Editar torneo" para volver a la configuración (seeding, acomodo manual, jugadores, formato, Bo) sin empezar de cero; agregar a alguien olvidado es escribir el nombre y Enter. Si ya hay resultados, avisa que se reinician.
 - **DQ**: descalifica a un jugador desde el marcador o desde "👥 Jugadores / DQ". Pierde por forfeit todos sus partidos pendientes (los ya jugados se conservan) y se puede reincorporar.
 - **Grand Finals y reset**: en doble eliminación, final con reset opcional; el reset solo se juega si gana el finalista de losers.
@@ -23,7 +24,8 @@ Hecho con React, Vite y Tailwind CSS. Parte de las herramientas gratuitas de Het
 ```bash
 npm install
 npm run dev
-npm test      # motor de torneos, enlaces y layout
+npm test        # motor de torneos, enlaces y layout
+npm run test:ui # interfaz en Chrome headless (ver tests/PLAN-DE-PRUEBAS.md)
 npm run build
 ```
 
