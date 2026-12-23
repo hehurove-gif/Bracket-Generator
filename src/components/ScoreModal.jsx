@@ -74,7 +74,7 @@ export default function ScoreModal({ m, t, names, seeds, colors, onSave, onClear
     <div className="fixed inset-0 z-50 flex items-end justify-center bg-slate-950/80 p-3 backdrop-blur-sm sm:items-center" onMouseDown={(e) => e.target === e.currentTarget && onClose()}>
       <div ref={ref} tabIndex={-1} role="dialog" aria-modal="true" aria-label={`Marcador ${m.id}`} className="card w-full max-w-md space-y-4 outline-none">
         <div className="flex items-center justify-between">
-          <h2 className="font-mono text-sm text-cyan-300">
+          <h2 className="text-lg uppercase tracking-wide text-cyan-300">
             Partido {m.id}
             {bestOf > 1 && <span className="ml-2 text-slate-500">Bo{bestOf}</span>}
           </h2>
@@ -124,12 +124,12 @@ export default function ScoreModal({ m, t, names, seeds, colors, onSave, onClear
               </div>
             )}
             {m.status === 'ready' && (onStart || onStop) && (
-              <div className={`flex items-center gap-2 rounded-xl border p-3 ${live ? 'border-amber-400/60 bg-amber-400/10' : 'border-slate-800'}`}>
+              <div className={`flex items-center gap-2 rounded-xl border p-3 ${live ? 'border-red-500/60 bg-red-500/10' : 'border-slate-800'}`}>
                 {live ? (
                   <>
-                    <p role="status" className="min-w-0 flex-1 text-sm font-bold text-amber-300">
+                    <p role="status" className="min-w-0 flex-1 text-sm font-bold text-red-400">
                       <span aria-hidden="true" className="motion-safe:animate-pulse">●</span> Match en juego
-                      <span className="ml-2 font-mono font-normal text-amber-200">{elapsed}</span>
+                      <span className="ml-2 font-mono font-normal text-red-300">{elapsed}</span>
                     </p>
                     <button type="button" className="btn !py-1 text-xs" onClick={onStop}>Cancelar inicio</button>
                   </>

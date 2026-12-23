@@ -62,7 +62,7 @@ function MatchCard({ m, names, seeds, colors, hlA, hlB, setHl, onOpen, onStart, 
   // Casillas de entrada (primera ronda) donde se puede soltar a alguien; los BYE solo si se permite.
   const slotFor = (src, side) => (canDrag && (src?.t === 'p' || (allowBye && src?.t === 'bye')) ? `${m.id}:${side}` : null);
   const live = isLive(m);
-  const border = live ? 'border-amber-400' : m.status === 'ready' ? 'border-cyan-400/50' : m.status === 'done' ? 'border-slate-600' : 'border-slate-800';
+  const border = live ? 'border-red-500' : m.status === 'ready' ? 'border-cyan-400/50' : m.status === 'done' ? 'border-slate-600' : 'border-slate-800';
 
   return (
     <div
@@ -72,7 +72,7 @@ function MatchCard({ m, names, seeds, colors, hlA, hlB, setHl, onOpen, onStart, 
       onKeyDown={clickable ? (e) => (e.key === 'Enter' || e.key === ' ') && (e.preventDefault(), onOpen?.(m)) : undefined}
       style={fixed ? { left: x, top: y, width: CARD_W, height: CARD_H } : undefined}
       className={`${fixed ? 'absolute' : 'relative'} select-none overflow-hidden rounded-xl border bg-slate-900/90 shadow-sm ${border} ${
-        clickable ? 'cursor-pointer hover:border-cyan-300 focus:outline-none focus-visible:ring-2 focus-visible:ring-cyan-300' : ''
+        clickable ? `cursor-pointer ${live ? 'hover:border-red-400' : 'hover:border-cyan-300'} focus:outline-none focus-visible:ring-2 focus-visible:ring-cyan-300` : ''
       } ${dim ? 'opacity-45' : ''}`}
       aria-label={clickable ? `Partido ${m.id}: abrir marcador` : undefined}
     >
@@ -82,7 +82,7 @@ function MatchCard({ m, names, seeds, colors, hlA, hlB, setHl, onOpen, onStart, 
           {m.bo > 1 && <span className="ml-1.5 text-slate-600">Bo{m.bo}</span>}
         </span>
         <span>
-          {live && <span className="font-bold text-amber-300 motion-safe:animate-pulse">● en juego</span>}
+          {live && <span className="font-bold text-red-400 motion-safe:animate-pulse">● en juego</span>}
           {m.status === 'ready' && !live && (onStart && !readOnly ? (
             // Atajo solo para ratón/táctil: quien usa teclado o lector de pantalla inicia el match desde el marcador (Enter).
             <span

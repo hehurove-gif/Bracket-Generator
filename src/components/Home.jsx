@@ -9,7 +9,7 @@ export default function Home({ items, onNew, onOpen, onDelete, onDuplicate, onIm
     <div className="space-y-8">
       <section className="space-y-3 pt-4">
         <p className="font-mono text-sm text-cyan-300">&lt;bracket /&gt;</p>
-        <h1 className="max-w-2xl text-4xl font-bold tracking-tight sm:text-5xl">Brackets de torneo, sin cuentas.</h1>
+        <h1 className="max-w-2xl text-5xl font-bold leading-none sm:text-6xl">Brackets de torneo, sin cuentas.</h1>
         <p className="max-w-2xl text-slate-300">
           Eliminación simple y doble, round robin y suizo. Pega la lista de jugadores, ajusta el seeding, simula cómo quedaría y reporta marcadores.
           Todo se guarda en tu navegador: nadie tiene que registrarse en ninguna plataforma.
@@ -32,7 +32,7 @@ export default function Home({ items, onNew, onOpen, onDelete, onDuplicate, onIm
       </section>
 
       <section aria-label="Mis torneos" className="space-y-3">
-        <h2 className="text-sm font-semibold uppercase tracking-wide text-slate-400">Mis torneos {sorted.length ? `(${sorted.length})` : ''}</h2>
+        <h2 className="text-base font-semibold uppercase tracking-wider text-slate-400">Mis torneos {sorted.length ? `(${sorted.length})` : ''}</h2>
         {sorted.length === 0 ? (
           <div className="card text-sm text-slate-400">Aún no tienes torneos guardados. Se guardan solos en este navegador.</div>
         ) : (

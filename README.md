@@ -20,6 +20,10 @@ Hecho con React, Vite y Tailwind CSS. Parte de las herramientas gratuitas de Het
 - **Bracket movible**: arrastrar, zoom con rueda o pellizco, ajustar a pantalla, pantalla completa y resaltado del camino de un jugador.
 - **Compartir**: enlace (el torneo viaja dentro del `#`, comprimido) o archivo `.json`.
 
+## Identidad visual
+
+Paleta y tipografías de KOA eSports: fondo `#0a0a0d`, dorado `#feba17` para acciones y matches por jugar, rojo `#ef2b2b` para «en juego» y DQ, Barlow Condensed en títulos e Inter en el cuerpo (empaquetadas con `@fontsource`, sin CDN). Los tokens viven en `tailwind.config.js` y `src/index.css`.
+
 ## Desarrollo
 
 ```bash

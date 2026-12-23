@@ -4,10 +4,15 @@
 
 :root {
   color-scheme: dark;
-  font-family: Inter, system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  --void: #0a0a0d;
+  --panel: #131318;
+  --ink: #f4f3ef;
+  --ember: #feba17;
+  --blaze: #ef2b2b;
+  font-family: 'Inter Variable', Inter, system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
   line-height: 1.5;
-  background: #020817;
-  color: #e2e8f0;
+  background: var(--void);
+  color: var(--ink);
 }
 
 html, body, #root { margin: 0; min-height: 100%; }
@@ -16,18 +21,23 @@ input, select, button, textarea { font: inherit; }
 
 body {
   min-height: 100vh;
+  /* Fondo KOA: negro con matiz frío y un resplandor dorado/rojo muy tenue, como el del isotipo. */
   background:
-    radial-gradient(circle at top left, rgba(56, 189, 248, 0.14), transparent 28%),
-    radial-gradient(circle at bottom right, rgba(139, 92, 246, 0.16), transparent 32%),
-    linear-gradient(135deg, #020817, #0f172a 60%, #111827);
+    radial-gradient(circle at top left, rgba(254, 186, 23, 0.07), transparent 30%),
+    radial-gradient(circle at bottom right, rgba(239, 43, 43, 0.07), transparent 34%),
+    var(--void);
   background-attachment: fixed;
 }
 
+/* Títulos con la tipografía de KOA eSports (Barlow Condensed, en mayúsculas). */
+h1, h2, h3 { font-family: 'Barlow Condensed', 'Arial Narrow', sans-serif; letter-spacing: 0.02em; }
+h1 { text-transform: uppercase; }
+
 @layer components {
   .btn { @apply inline-flex items-center justify-center gap-1.5 rounded-lg border border-slate-700 bg-slate-800/70 px-3 py-1.5 text-sm font-medium text-slate-100 transition hover:border-cyan-400/60 hover:bg-slate-800 disabled:cursor-not-allowed disabled:opacity-40; }
-  .btn-primary { @apply border-cyan-400/60 bg-cyan-500 text-slate-950 hover:bg-cyan-400; }
+  .btn-primary { @apply border-cyan-400/60 bg-cyan-500 font-semibold text-slate-950 hover:bg-cyan-400; }
   .btn-ghost { @apply border-transparent bg-transparent hover:bg-slate-800; }
-  .card { @apply rounded-2xl border border-slate-800 bg-slate-900/70 p-4 backdrop-blur; }
+  .card { @apply rounded-2xl border border-slate-700/60 bg-slate-900/80 p-4 backdrop-blur; }
   .field { @apply w-full rounded-lg border border-slate-700 bg-slate-950/70 px-3 py-2 text-sm text-slate-100 outline-none focus:border-cyan-400; }
   .label { @apply mb-1 block text-xs font-medium uppercase tracking-wide text-slate-400; }
 }

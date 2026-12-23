@@ -304,7 +304,7 @@ export default function BracketView({ t, names, seeds, colors, hl, setHl, onOpen
                   key={l.id}
                   d={`M${l.x1} ${l.y1} H${mid} V${l.y2} H${l.x2}`}
                   fill="none"
-                  stroke={hot ? '#22d3ee' : '#334155'}
+                  stroke={hot ? '#feba17' : '#34343e'}
                   strokeWidth={hot ? 2 : 1.5}
                   strokeDasharray={l.dashed ? '5 4' : undefined}
                 />
@@ -313,7 +313,7 @@ export default function BracketView({ t, names, seeds, colors, hl, setHl, onOpen
           </svg>
 
           {layout.titles.map((s) => (
-            <div key={s.key} className="absolute font-mono text-xs uppercase tracking-widest text-violet-300" style={{ left: 24, top: s.y }}>
+            <div key={s.key} className="absolute font-display text-sm font-semibold uppercase tracking-widest text-violet-300" style={{ left: 24, top: s.y }}>
               {s.title}
             </div>
           ))}

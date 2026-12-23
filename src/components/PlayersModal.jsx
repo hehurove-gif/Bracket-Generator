@@ -17,7 +17,7 @@ export default function PlayersModal({ t, names, seeds, colors, onDQ, onEdit, on
     <div className="fixed inset-0 z-50 flex items-end justify-center bg-slate-950/80 p-3 backdrop-blur-sm sm:items-center" onMouseDown={(e) => e.target === e.currentTarget && onClose()}>
       <div ref={ref} tabIndex={-1} role="dialog" aria-modal="true" aria-label="Jugadores" className="card flex max-h-[85vh] w-full max-w-md flex-col gap-3 outline-none">
         <div className="flex items-center justify-between">
-          <h2 className="font-mono text-sm text-cyan-300">Jugadores ({t.players.length}{dq.size ? ` · ${dq.size} DQ` : ''})</h2>
+          <h2 className="text-lg uppercase tracking-wide text-cyan-300">Jugadores ({t.players.length}{dq.size ? ` · ${dq.size} DQ` : ''})</h2>
           <button type="button" className="btn btn-ghost !px-2" onClick={onClose} aria-label="Cerrar">✕</button>
         </div>
         <ul className="min-h-0 flex-1 space-y-1 overflow-y-auto pr-1">

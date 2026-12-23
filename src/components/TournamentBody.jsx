@@ -13,7 +13,7 @@ function RoundList({ t, names, seeds, colors, hl, setHl, onOpen, onStart, readOn
     <div className="space-y-6">
       {rounds.map((r) => (
         <section key={r}>
-          <h3 className="mb-2 font-mono text-xs uppercase tracking-widest text-violet-300">Ronda {r}</h3>
+          <h3 className="mb-2 text-base uppercase tracking-widest text-violet-300">Ronda {r}</h3>
           <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
             {t.matches.filter((m) => m.round === r).map((m) => (
               <MatchCard key={m.id} m={m} names={names} seeds={seeds} colors={colors} hlA={!!hl && m.a === hl} hlB={!!hl && m.b === hl} dqA={dqSet.has(m.a)} dqB={dqSet.has(m.b)} setHl={setHl} onOpen={onOpen} onStart={onStart} readOnly={readOnly} />

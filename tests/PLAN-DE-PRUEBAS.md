@@ -111,6 +111,40 @@ Regla: en un partido listo y sin iniciar, cada «Llamar» a un jugador suma una 
 |---|---|
 | F2-M-01 | En celular, los botones «Llamar» y «−» del marcador se pulsan cómodamente |
 
+## Fase 3 — Paleta y tipografía KOA
+
+Fuente de los tokens: `css/style.css` de KOA eSports (`--void #0a0a0d`, `--panel #131318`, `--ink #f4f3ef`, `--ember #feba17`, `--blaze #ef2b2b`, gradiente flame; Barlow Condensed + Inter). Tailwind remapea `slate`→neutros KOA, `cyan`/`amber`→dorado, `red`→blaze, `violet`→naranja flame.
+
+### Automatizadas — motor (`tests/palette.test.js`)
+
+| ID | Qué verifica |
+|---|---|
+| F3-01 | Superficies y tinta = tokens KOA |
+| F3-02 | Acento dorado (`--ember`) y rojo (`--blaze`) |
+| F3-03 | Texto con contraste AA (4.5:1) sobre las superficies |
+| F3-04 | Botón principal (negro sobre dorado) con contraste AA |
+| F3-05 | Barlow Condensed (títulos) e Inter (cuerpo) |
+| F3-06 | No quedan colores de la paleta anterior fuera de Tailwind |
+| F3-07 | `theme-color` del navegador = fondo KOA |
+
+### Automatizadas — interfaz (`tests/ui/fase3.ui.mjs`)
+
+| ID | Qué verifica |
+|---|---|
+| F3-UI-01 | Inicio: fondo KOA, títulos en Barlow Condensed, botón principal dorado |
+| F3-UI-02 | Las fuentes se cargan de verdad, empaquetadas y sin recursos externos |
+| F3-UI-03 | «Por jugar» dorado y «en juego» rojo (también al pasar el ratón) |
+| F3-UI-04 | Marcador: título KOA, acción dorada, DQ en rojo |
+| F3-UI-05 | El camino resaltado de un jugador se dibuja en dorado |
+| F3-UI-06 | Sin errores de consola con la nueva paleta |
+
+### Manuales
+
+| ID | Qué verificar |
+|---|---|
+| F3-M-01 | Revisión visual de inicio, bracket y marcador en celular y escritorio |
+| F3-M-02 | Los colores por jugador (arcoíris funcional) siguen distinguiéndose sobre el fondo oscuro |
+
 ## Resultado de la última ejecución
 
-- Fase 1 y Fase 2 (plan de Fase 1 re-ejecutado completo): `npm test` 86/86 · `npm run test:ui` 24/24.
+- Fases 1, 2 y 3 (planes anteriores re-ejecutados completos): `npm test` 93/93 · `npm run test:ui` 30/30.
