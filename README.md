@@ -24,6 +24,10 @@ Hecho con React, Vite y Tailwind CSS. Parte de las herramientas gratuitas de Het
 
 Paleta y tipografías de KOA eSports: fondo `#0a0a0d`, dorado `#feba17` para acciones y matches por jugar, rojo `#ef2b2b` para «en juego» y DQ, Barlow Condensed en títulos e Inter en el cuerpo (empaquetadas con `@fontsource`, sin CDN). Los tokens viven en `tailwind.config.js` y `src/index.css`.
 
+## Celulares
+
+El lienzo no selecciona texto al desplazarse (ratón o dedo). En pantallas angostas el bracket abre con zoom mínimo de 70 % para que los nombres se lean; «Ajustar» muestra todo. Los campos usan 16 px (sin zoom de iOS) y, en pantallas táctiles, los botones miden al menos 40 px.
+
 ## Desarrollo
 
 ```bash

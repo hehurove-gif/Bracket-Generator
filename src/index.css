@@ -37,6 +37,16 @@ body {
 h1, h2, h3 { font-family: 'Barlow Condensed', 'Arial Narrow', sans-serif; letter-spacing: 0.02em; }
 h1 { text-transform: uppercase; }
 
+/* Celulares: 16 px en los campos evita que iOS haga zoom al enfocarlos. */
+@media (max-width: 640px) {
+  input:not([type='checkbox']):not([type='radio']):not([type='range']):not([type='file']), select, textarea, .field { font-size: 16px; }
+}
+/* Pantallas táctiles: objetivos de al menos 40 px (los botones sueltos y los enlaces del pie también). */
+@media (pointer: coarse) {
+  .btn { min-height: 2.5rem; min-width: 2.5rem; }
+  .tap-link { display: inline-block; padding: 0.6rem 0.5rem; margin: -0.6rem -0.5rem; }
+}
+
 @layer components {
   .btn { @apply inline-flex items-center justify-center gap-1.5 rounded-lg border border-slate-700 bg-slate-800/70 px-3 py-1.5 text-sm font-medium text-slate-100 transition hover:border-cyan-400/60 hover:bg-slate-800 disabled:cursor-not-allowed disabled:opacity-40; }
   .btn-primary { @apply border-cyan-400/60 bg-cyan-500 font-semibold text-slate-950 hover:bg-cyan-400; }

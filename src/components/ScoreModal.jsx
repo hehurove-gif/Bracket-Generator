@@ -19,7 +19,7 @@ function useElapsed(at) {
 
 function Stepper({ label, seed, color, value, onChange, max, win }) {
   return (
-    <div className={`flex flex-1 flex-col items-center gap-2 rounded-xl border p-3 ${win ? 'border-cyan-400/60 bg-cyan-400/5' : 'border-slate-800'}`}>
+    <div className={`flex min-w-0 flex-1 flex-col items-center gap-2 rounded-xl border p-3 ${win ? 'border-cyan-400/60 bg-cyan-400/5' : 'border-slate-800'}`}>
       <p className="max-w-full truncate text-center text-sm font-bold" style={{ color }} title={label}>
         <span className="mr-1 font-mono text-[10px] text-slate-500">{seed}</span>
         {label}
@@ -73,7 +73,7 @@ export default function ScoreModal({ m, t, names, seeds, colors, onSave, onClear
 
   return (
     <div className="fixed inset-0 z-50 flex items-end justify-center bg-slate-950/80 p-3 backdrop-blur-sm sm:items-center" onMouseDown={(e) => e.target === e.currentTarget && onClose()}>
-      <div ref={ref} tabIndex={-1} role="dialog" aria-modal="true" aria-label={`Marcador ${m.id}`} className="card w-full max-w-md space-y-4 outline-none">
+      <div ref={ref} tabIndex={-1} role="dialog" aria-modal="true" aria-label={`Marcador ${m.id}`} className="card max-h-[calc(100dvh-1.5rem)] w-full max-w-md space-y-4 overflow-y-auto overscroll-contain outline-none">
         <div className="flex items-center justify-between">
           <h2 className="text-lg uppercase tracking-wide text-cyan-300">
             Partido {m.id}
@@ -107,8 +107,8 @@ export default function ScoreModal({ m, t, names, seeds, colors, onSave, onClear
                 {[m.a, m.b].map((id) => {
                   const n = callsOf(m, id);
                   return (
-                    <div key={id} className="flex items-center gap-2" data-call-row={id}>
-                      <span className="min-w-0 flex-1 truncate text-sm font-semibold" style={{ color: colors.get(id) }} title={names.get(id)}>{names.get(id)}</span>
+                    <div key={id} className="flex flex-wrap items-center gap-x-2 gap-y-1" data-call-row={id}>
+                      <span className="min-w-[7rem] flex-1 truncate text-sm font-semibold" style={{ color: colors.get(id) }} title={names.get(id)}>{names.get(id)}</span>
                       <span role="img" aria-label={`${n} de ${CALLS_TO_DQ} llamados`} className={`flex items-center gap-0.5 ${n >= CALLS_TO_DQ - 1 ? 'text-red-400' : 'text-amber-300'}`}>
                         {Array.from({ length: CALLS_TO_DQ }, (_, i) => (
                           <span key={i} className={i < n ? '' : 'text-slate-600'}><Flag on={i < n} className="h-4 w-3.5" /></span>
@@ -142,7 +142,7 @@ export default function ScoreModal({ m, t, names, seeds, colors, onSave, onClear
                 )}
               </div>
             )}
-            <div className="flex gap-3">
+            <div className="flex flex-col gap-3 min-[400px]:flex-row">
               <Stepper label={names.get(m.a)} seed={seeds.get(m.a)} color={colors.get(m.a)} value={a} onChange={setA} max={cap} win={a > b} />
               <Stepper label={names.get(m.b)} seed={seeds.get(m.b)} color={colors.get(m.b)} value={b} onChange={setB} max={cap} win={b > a} />
             </div>

@@ -25,7 +25,7 @@ function initialSettings(s, playerCount) {
 
 function Check({ label, checked, onChange, hint }) {
   return (
-    <label className="flex cursor-pointer items-start gap-2 text-sm">
+    <label className="flex min-h-[2.25rem] cursor-pointer items-start gap-2 py-1 text-sm">
       <input type="checkbox" className="mt-1 h-4 w-4 accent-cyan-400" checked={checked} onChange={(e) => onChange(e.target.checked)} />
       <span>
         {label}

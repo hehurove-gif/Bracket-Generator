@@ -6,6 +6,9 @@ import Icon from './Icon.jsx';
 
 const MIN_K = 0.15;
 const MAX_K = 2.2;
+// En pantallas angostas el ajuste automático no baja de este zoom (nombres legibles); «Ajustar» sí muestra todo el bracket.
+const READABLE_K = 0.7;
+const NARROW = 640;
 const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
 
 /* Lienzo del bracket: se arrastra para moverlo, rueda / pellizco / botones para el zoom,
@@ -36,22 +39,24 @@ export default function BracketView({ t, names, seeds, colors, hl, setHl, onOpen
   const latest = useRef({});
   latest.current = { t, onSwap, setHl };
 
-  const fit = useCallback(() => {
+  const fitTo = useCallback((readable) => {
     const el = viewRef.current;
     if (!el) return;
     const { clientWidth: vw, clientHeight: vh } = el;
-    const k = clamp(Math.min(vw / layout.width, vh / layout.height, 1), MIN_K, 1);
+    let k = clamp(Math.min(vw / layout.width, vh / layout.height, 1), MIN_K, 1);
+    if (readable && vw < NARROW) k = Math.max(k, READABLE_K);
     setView({ k, x: Math.max(8, (vw - layout.width * k) / 2), y: 8 });
   }, [layout.width, layout.height]);
+  const fit = useCallback(() => fitTo(false), [fitTo]);
 
   // Ajuste automático solo cuando cambia la estructura (no en cada marcador).
   const structureKey = `${t.format}|${t.players.length}|${layout.width}x${layout.height}`;
   useLayoutEffect(() => {
     if (fitted.current !== structureKey) {
       fitted.current = structureKey;
-      fit();
+      fitTo(true);
     }
-  }, [structureKey, fit]);
+  }, [structureKey, fitTo]);
 
   useEffect(() => {
     const el = viewRef.current;

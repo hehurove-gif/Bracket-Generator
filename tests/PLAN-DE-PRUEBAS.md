@@ -147,6 +147,44 @@ Fuente de los tokens: `css/style.css` de KOA eSports (`--void #0a0a0d`, `--panel
 | F3-M-03 | Los iconos planos (dado, jugadores, enlace, descargar, lápiz, medallas) se ven nítidos y del color del botón |
 | F3-M-02 | Los colores por jugador (arcoíris funcional) siguen distinguiéndose sobre el fondo oscuro |
 
+## Fase 4 — Desplazamiento sin selecciones falsas (`tests/ui/fase4.ui.mjs`)
+
+Criterio: moverse por el bracket (ratón o dedo) nunca deja texto seleccionado, nombres «en el aire», marcadores abiertos por error ni un paneo pegado.
+
+| ID | Qué verifica |
+|---|---|
+| F4-UI-01 | Ratón: arrastrar desde un nombre mueve el lienzo sin seleccionar ni levantar nada |
+| F4-UI-02 | Ratón: arrastrar desde el fondo y salirse del lienzo (sobre títulos y botones) no selecciona texto |
+| F4-UI-03 | Doble y triple clic en fondo, tarjeta y etiqueta de ronda no seleccionan texto |
+| F4-UI-04 | Nada dentro del lienzo es seleccionable (`user-select: none`) |
+| F4-UI-05 | Un arrastre largo no abre el marcador al soltar; un clic con temblor mínimo sí |
+| F4-UI-06 | Soltar el botón fuera del lienzo no deja el paneo pegado |
+| F4-UI-07 | Clic derecho/central no panea, no selecciona ni abre nada |
+| F4-UI-08 | La rueda sobre el lienzo hace zoom y no desplaza la página |
+| F4-UI-09 | Tacto: deslizar desde un nombre mueve el lienzo (sin selección, chip ni scroll de página) |
+| F4-UI-10 | Tacto: pulsación larga sin «Mover jugadores» no levanta el nombre ni selecciona |
+| F4-UI-11 | Tacto con «Mover jugadores»: deslizar rápido panea; solo la pulsación larga levanta el nombre |
+| F4-UI-12 | Tacto: un toque abre el marcador; deslizar sobre la tarjeta no |
+| F4-UI-13 | Tacto: pellizco hace zoom sin abrir marcadores ni seleccionar |
+| F4-UI-14 | Doble toque sobre el lienzo no hace zoom de página ni selecciona |
+
+Defecto encontrado y corregido: `select-none` solo estaba en las tarjetas; arrastrar desde el fondo hacia fuera del lienzo o hacer triple clic seleccionaba texto de la página (F4-UI-02/03/04).
+
+## Fase 5 — CSS en celulares (`tests/ui/fase5.ui.mjs`)
+
+Viewports (con tacto y escala real): 320×568, 360×640, 375×667, 390×844, 393×852, 412×915, 430×932; horizontal: 568×320, 667×375, 852×393.
+
+| ID | Qué verifica (por cada tamaño) |
+|---|---|
+| F5-UI inicio | Sin scroll horizontal, título completo, objetivos táctiles ≥ 24 px, sin texto recortado |
+| F5-UI nuevo torneo | Sin desborde; campos de ≥ 16 px (iOS no hace zoom al enfocar); objetivos ≥ 24 px; botón principal ≥ 40 px |
+| F5-UI torneo | Single, doble, round robin y suizo: sin desborde, barra de acciones usable, lienzo ≥ 320 px de alto y dentro del ancho |
+| F5-UI ventanas | Marcador y Jugadores caben, sin contenido recortado en horizontal, botones y «Cerrar» alcanzables |
+| F5-UI horizontal | Sin desborde y marcador alcanzable con scroll en celular acostado |
+| F5-UI legibilidad | Al abrir, los nombres miden ≥ 9 px reales; «Ajustar» muestra todo el bracket; en escritorio el ajuste no cambia |
+
+Defectos encontrados y corregidos: campos de 14 px (zoom de iOS); botones DQ de 44×22 y enlace del pie de 32×15; casilla de «3er lugar» con área de 16 px; marcador sin altura máxima ni scroll en pantallas bajas; marcador con los dos contadores cortados a 360 px (ahora van apilados bajo 400 px); fila de llamados con el nombre truncado a 43 px a 320 px; zoom inicial de ~0.4× que dejaba los nombres en ~6 px (ahora mínimo 0.7× en pantallas angostas).
+
 ## Resultado de la última ejecución
 
-- Fases 1, 2 y 3 (planes anteriores re-ejecutados completos): `npm test` 94/94 · `npm run test:ui` 30/30.
+- Fases 1 a 5 (planes anteriores re-ejecutados completos): `npm test` 94/94 · `npm run test:ui` 99/99.
