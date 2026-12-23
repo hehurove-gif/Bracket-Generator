@@ -286,7 +286,7 @@ export default function BracketView({ t, names, seeds, colors, hl, setHl, onOpen
         onPointerUp={onPointerUp}
         onPointerCancel={onPointerUp}
         onPointerLeave={onPointerUp}
-        className={`relative touch-none overflow-hidden ${drag ? 'cursor-grabbing' : 'cursor-grab active:cursor-grabbing'}`}
+        className={`bracket-canvas relative touch-none select-none overflow-hidden ${drag ? 'cursor-grabbing' : 'cursor-grab active:cursor-grabbing'}`}
         style={{ height: full ? 'calc(100vh - 44px)' : height, minHeight: 320 }}
       >
         <div

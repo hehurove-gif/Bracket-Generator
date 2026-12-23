@@ -27,10 +27,10 @@ export const make = (format = 'single', n = 8, settings = {}) =>
   createTournament({ format, names: Array.from({ length: n }, (_, i) => `Jugador ${i + 1}`), settings: { bestOfEarly: 1, bestOfLate: 1, ...settings } });
 
 /* Abre un torneo ya armado mediante el enlace compartido (#t=...), en un contexto de navegador nuevo y aislado. */
-export async function openTournament(app, t, { width = 1280, height = 900 } = {}) {
+export async function openTournament(app, t, { width = 1280, height = 900, ...viewport } = {}) {
   const context = await app.browser.createBrowserContext();
   const page = await context.newPage();
-  await page.setViewport({ width, height });
+  await page.setViewport({ width, height, ...viewport });
   // Diálogos (confirm): se guardan sus mensajes y se aceptan, salvo que la prueba ponga ctl.accept = false.
   const dialogs = [];
   const ctl = { accept: true };
@@ -108,3 +108,58 @@ export async function cardInfo(page, id) {
     text: el.textContent,
   }));
 }
+
+/* Celulares comunes (ancho × alto en px CSS, vertical). `phone()` los convierte en opciones de viewport con tacto y escala real. */
+export const PHONES = [
+  { name: 'iPhone SE 1.ª gen / Galaxy S5 (320×568)', width: 320, height: 568, dpr: 2 },
+  { name: 'Android compacto (360×640)', width: 360, height: 640, dpr: 3 },
+  { name: 'iPhone SE 2/3, 8 (375×667)', width: 375, height: 667, dpr: 2 },
+  { name: 'iPhone 12/13/14 (390×844)', width: 390, height: 844, dpr: 3 },
+  { name: 'Pixel 7 / iPhone 15 (393×852)', width: 393, height: 852, dpr: 3 },
+  { name: 'Galaxy S / Pixel XL (412×915)', width: 412, height: 915, dpr: 2.6 },
+  { name: 'iPhone Pro Max (430×932)', width: 430, height: 932, dpr: 3 },
+];
+export const phone = ({ width, height, dpr }, landscape = false) => ({
+  width: landscape ? height : width,
+  height: landscape ? width : height,
+  deviceScaleFactor: dpr,
+  isMobile: true,
+  hasTouch: true,
+});
+
+/* Página de inicio (sin torneo) en un contexto nuevo; `viewport` admite las opciones de `phone()`. */
+export async function openHome(app, viewport = { width: 1280, height: 900 }) {
+  const context = await app.browser.createBrowserContext();
+  const page = await context.newPage();
+  await page.setViewport(viewport);
+  const errors = [];
+  page.on('pageerror', (e) => errors.push(String(e)));
+  await page.goto(app.url);
+  await page.waitForSelector('h1');
+  return { page, context, errors };
+}
+
+/* Texto seleccionado ahora mismo en la página ('' = no hay selección). */
+export const selectedText = (page) => page.evaluate(() => String(window.getSelection()));
+
+/* Elementos que sobresalen horizontalmente del viewport sin estar dentro de un contenedor con scroll/recorte propio. */
+export const horizontalOverflow = (page) =>
+  page.evaluate(() => {
+    const W = window.innerWidth;
+    const clipped = (el) => {
+      for (let p = el.parentElement; p && p !== document.body && p !== document.documentElement; p = p.parentElement) {
+        const o = getComputedStyle(p).overflowX;
+        if (o !== 'visible') return true;
+      }
+      return false;
+    };
+    const bad = [];
+    for (const el of document.body.querySelectorAll('*')) {
+      const cs = getComputedStyle(el);
+      if (cs.display === 'none' || cs.visibility === 'hidden' || cs.position === 'fixed' && el.getBoundingClientRect().width === 0) continue;
+      const r = el.getBoundingClientRect();
+      if (!r.width || !r.height) continue;
+      if ((r.right > W + 1 || r.left < -1) && !clipped(el)) bad.push(`${el.tagName.toLowerCase()}.${String(el.className).split(' ').slice(0, 3).join('.')} «${(el.textContent || '').trim().slice(0, 24)}» [${Math.round(r.left)}..${Math.round(r.right)}]`);
+    }
+    return { scrollWidth: document.documentElement.scrollWidth, innerWidth: W, bad: bad.slice(0, 8) };
+  });

@@ -29,6 +29,10 @@ body {
   background-attachment: fixed;
 }
 
+/* Lienzo del bracket: ni selección de texto, ni menú de pulsación larga, ni destello al tocar (así desplazarse nunca «selecciona» nada). */
+.bracket-canvas { -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; -webkit-tap-highlight-color: transparent; }
+.bracket-canvas ::selection { background: transparent; }
+
 /* Títulos con la tipografía de KOA eSports (Barlow Condensed, en mayúsculas). */
 h1, h2, h3 { font-family: 'Barlow Condensed', 'Arial Narrow', sans-serif; letter-spacing: 0.02em; }
 h1 { text-transform: uppercase; }
