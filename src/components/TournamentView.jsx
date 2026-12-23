@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from 'react';
-import { autoPlay, clearMatch, isFinished, progress, resetResults, setDQ, setScore, startMatch, stopMatch, swapSlots, swissNextRound } from '../lib/engine.js';
+import { CALLS_TO_DQ, autoPlay, callPlayer, callsOf, clearMatch, isFinished, progress, resetResults, setDQ, setScore, startMatch, stopMatch, swapSlots, swissNextRound, uncallPlayer } from '../lib/engine.js';
 import { encodeShare, toCompact } from '../lib/storage.js';
 import { FORMAT_LABEL, boLabel, download, isElimination, maps } from '../lib/helpers.js';
 import TournamentBody from './TournamentBody.jsx';
@@ -77,6 +77,14 @@ export default function TournamentView({ item, onChange, onBack, onEdit }) {
   const open = (m) => {
     if (sim) return;
     setEditing(m.id);
+  };
+  // Llamar a un jugador: suma una banderita; el 3.er llamado lo descalifica (pide confirmación). Devuelve true si se aplicó.
+  const call = (id, matchId) => {
+    const m = t.matches.find((x) => x.id === matchId);
+    const n = m ? callsOf(m, id) + 1 : 0;
+    if (n >= CALLS_TO_DQ && !window.confirm(`Llamado ${n} de ${CALLS_TO_DQ} a ${names.get(id)}: queda descalificado (DQ). Pierde este partido y todos los que le falten (sus rivales avanzan solos). Puedes revertirlo con «Reincorporar». ¿Continuar?`)) return false;
+    update(callPlayer(t, matchId, id));
+    return true;
   };
   // «Iniciar match»: el partido pasa a «en juego» (se puede cancelar desde el marcador).
   const start = (m) => {
@@ -164,6 +172,11 @@ export default function TournamentView({ item, onChange, onBack, onEdit }) {
           onDQ={dq}
           onStart={() => update(startMatch(t, editingMatch.id))}
           onStop={() => update(stopMatch(t, editingMatch.id))}
+          onCall={(id) => {
+            const lastCall = callsOf(editingMatch, id) + 1 >= CALLS_TO_DQ; // el 3.º descalifica y el partido se decide: se cierra el marcador
+            if (call(id, editingMatch.id) && lastCall) setEditing(null);
+          }}
+          onUncall={(id) => update(uncallPlayer(t, editingMatch.id, id))}
           onSave={(a, b) => update(setScore(t, editingMatch.id, a, b))}
           onClear={() => update(clearMatch(t, editingMatch.id))}
         />

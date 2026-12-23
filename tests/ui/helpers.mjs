@@ -31,12 +31,18 @@ export async function openTournament(app, t, { width = 1280, height = 900 } = {}
   const context = await app.browser.createBrowserContext();
   const page = await context.newPage();
   await page.setViewport({ width, height });
-  page.on('dialog', (d) => d.accept());
+  // Diálogos (confirm): se guardan sus mensajes y se aceptan, salvo que la prueba ponga ctl.accept = false.
+  const dialogs = [];
+  const ctl = { accept: true };
+  page.on('dialog', (d) => {
+    dialogs.push(d.message());
+    return ctl.accept ? d.accept() : d.dismiss();
+  });
   const errors = [];
   page.on('pageerror', (e) => errors.push(String(e)));
   await page.goto(`${app.url}#t=${await encodeShare(t)}`);
   await page.waitForSelector('[aria-label^="Partido"]', { timeout: 10000 });
-  return { page, context, errors };
+  return { page, context, errors, dialogs, ctl };
 }
 
 export const cardSel = (id) => `[aria-label^="Partido ${id}:"]`;
@@ -78,4 +84,27 @@ export async function emptySpot(page) {
     const box = document.querySelector('.cursor-grab, .cursor-grabbing').getBoundingClientRect();
     return { x: box.left + box.width - 30, y: box.top + box.height - 30 };
   });
+}
+
+/* Abre el marcador de un partido pulsando su tarjeta (sobre el nombre del primer jugador). */
+export async function openMatch(page, id) {
+  const c = await center(page, cardSel(id), 1);
+  await page.mouse.click(c.x, c.y);
+  await page.waitForSelector('[role="dialog"]');
+}
+
+/* Pulsa un botón por su texto o aria-label dentro de `scope` (por defecto el diálogo abierto). */
+export async function clickButton(page, label, scope = '[role="dialog"]') {
+  const h = await page.evaluateHandle((sc, l) => [...document.querySelector(sc).querySelectorAll('button')].find((b) => (b.getAttribute('aria-label') || b.textContent).trim().startsWith(l)), scope, label);
+  if (!h.asElement()) throw new Error(`No hay botón «${label}» en ${scope}`);
+  await h.asElement().click();
+}
+
+/* Datos de una tarjeta: banderitas por fila (0 si no hay), texto de las filas y el texto completo. */
+export async function cardInfo(page, id) {
+  return page.$eval(cardSel(id), (el) => ({
+    calls: [1, 3].map((i) => Number(el.children[i].querySelector('[data-calls]')?.getAttribute('data-calls') ?? 0)),
+    rows: [1, 3].map((i) => el.children[i].textContent),
+    text: el.textContent,
+  }));
 }

@@ -1,5 +1,6 @@
 import { memo } from 'react';
-import { BYE, isLive } from '../lib/engine.js';
+import { BYE, CALLS_TO_DQ, callsOf, isLive } from '../lib/engine.js';
+import { Flags } from './Flag.jsx';
 import { CARD_H, CARD_W } from '../lib/layout.js';
 
 function slotLabel(src, m) {
@@ -10,7 +11,7 @@ function slotLabel(src, m) {
   return 'Por definir';
 }
 
-function Row({ id, score, isWinner, isLoser, names, seeds, colors, active, setHl, pending, draw, slot, grab, drop, ff, dq }) {
+function Row({ id, score, isWinner, isLoser, names, seeds, colors, active, setHl, pending, draw, slot, grab, drop, ff, dq, calls = 0 }) {
   const bye = id === BYE;
   const real = id && !bye;
   const name = real ? names.get(id) : null;
@@ -34,6 +35,11 @@ function Row({ id, score, isWinner, isLoser, names, seeds, colors, active, setHl
       >
         {name ?? (bye ? 'BYE' : pending)}
       </span>
+      {calls > 0 && (
+        <span role="img" aria-label={`${calls} ${calls === 1 ? 'llamado' : 'llamados'} de ${CALLS_TO_DQ}`} title={`Llamado${calls === 1 ? '' : 's'}: ${calls} de ${CALLS_TO_DQ} (con ${CALLS_TO_DQ} queda descalificado)`} data-calls={calls} className="flex shrink-0">
+          <Flags n={calls} max={CALLS_TO_DQ} />
+        </span>
+      )}
       <span
         className={`w-7 shrink-0 rounded text-center font-mono ${ff === 'dq' ? 'bg-red-500/80 text-[10px] font-bold text-white' : ff === 'win' ? 'text-xs font-bold text-slate-950' : `text-sm ${isWinner ? 'font-bold text-slate-950' : draw ? 'bg-slate-600/60 text-slate-100' : 'bg-slate-800 text-slate-300'}`} ${score == null && !ff ? 'opacity-0' : ''}`}
         style={isWinner || ff === 'win' ? { backgroundColor: color } : undefined}
@@ -95,9 +101,9 @@ function MatchCard({ m, names, seeds, colors, hlA, hlB, setHl, onOpen, onStart, 
           {m.status === 'skipped' && 'no necesario'}
         </span>
       </div>
-      <Row id={m.a} score={m.scoreA} isWinner={winnerA} isLoser={winnerB} names={names} seeds={seeds} colors={colors} active={hlA} setHl={setHl} pending={slotLabel(m.srcA, m)} draw={m.draw} slot={slotFor(m.srcA, 'a')} grab={canDrag} drop={dropA} dq={dqA} ff={m.forfeit ? (m.forfeit === 'a' ? 'dq' : 'win') : null} />
+      <Row id={m.a} score={m.scoreA} isWinner={winnerA} isLoser={winnerB} names={names} seeds={seeds} colors={colors} active={hlA} setHl={setHl} pending={slotLabel(m.srcA, m)} draw={m.draw} slot={slotFor(m.srcA, 'a')} grab={canDrag} drop={dropA} dq={dqA} calls={m.a ? callsOf(m, m.a) : 0} ff={m.forfeit ? (m.forfeit === 'a' ? 'dq' : 'win') : null} />
       <div className="h-px bg-slate-800" />
-      <Row id={m.b} score={m.scoreB} isWinner={winnerB} isLoser={winnerA} names={names} seeds={seeds} colors={colors} active={hlB} setHl={setHl} pending={slotLabel(m.srcB, m)} draw={m.draw} slot={slotFor(m.srcB, 'b')} grab={canDrag} drop={dropB} dq={dqB} ff={m.forfeit ? (m.forfeit === 'b' ? 'dq' : 'win') : null} />
+      <Row id={m.b} score={m.scoreB} isWinner={winnerB} isLoser={winnerA} names={names} seeds={seeds} colors={colors} active={hlB} setHl={setHl} pending={slotLabel(m.srcB, m)} draw={m.draw} slot={slotFor(m.srcB, 'b')} grab={canDrag} drop={dropB} dq={dqB} calls={m.b ? callsOf(m, m.b) : 0} ff={m.forfeit ? (m.forfeit === 'b' ? 'dq' : 'win') : null} />
     </div>
   );
 }

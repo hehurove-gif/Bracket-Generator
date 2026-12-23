@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
-import { isLive } from '../lib/engine.js';
+import { CALLS_TO_DQ, callsOf, isLive } from '../lib/engine.js';
+import Flag from './Flag.jsx';
 
 /* Tiempo transcurrido desde `at` (ms) como m:ss; se refresca cada segundo mientras haya un inicio. */
 function useElapsed(at) {
@@ -32,7 +33,7 @@ function Stepper({ label, seed, color, value, onChange, max, win }) {
 }
 
 /* Marcador de un partido, con DQ. `onDQ(jugador, on, partido)` devuelve true si se aplicó (puede pedir confirmación). */
-export default function ScoreModal({ m, t, names, seeds, colors, onSave, onClear, onDQ, onStart, onStop, onClose }) {
+export default function ScoreModal({ m, t, names, seeds, colors, onSave, onClear, onDQ, onStart, onStop, onCall, onUncall, onClose }) {
   const bestOf = m.bo;
   const need = Math.ceil(bestOf / 2);
   const draws = t.settings.allowDraw && (t.format === 'roundrobin' || t.format === 'swiss');
@@ -99,6 +100,29 @@ export default function ScoreModal({ m, t, names, seeds, colors, onSave, onClear
           </>
         ) : (
           <>
+            {m.status === 'ready' && !live && onCall && (
+              <div className="space-y-2 rounded-xl border border-slate-800 p-3">
+                <p className="text-xs font-medium uppercase tracking-wide text-slate-400">Llamados a estación</p>
+                {[m.a, m.b].map((id) => {
+                  const n = callsOf(m, id);
+                  return (
+                    <div key={id} className="flex items-center gap-2" data-call-row={id}>
+                      <span className="min-w-0 flex-1 truncate text-sm font-semibold" style={{ color: colors.get(id) }} title={names.get(id)}>{names.get(id)}</span>
+                      <span role="img" aria-label={`${n} de ${CALLS_TO_DQ} llamados`} className={`flex items-center gap-0.5 ${n >= CALLS_TO_DQ - 1 ? 'text-red-400' : 'text-amber-300'}`}>
+                        {Array.from({ length: CALLS_TO_DQ }, (_, i) => (
+                          <span key={i} className={i < n ? '' : 'text-slate-600'}><Flag on={i < n} className="h-4 w-3.5" /></span>
+                        ))}
+                      </span>
+                      <button type="button" className="btn !px-2 !py-1 text-xs" onClick={() => onUncall?.(id)} disabled={!n} aria-label={`Quitar un llamado a ${names.get(id)}`}>−</button>
+                      <button type="button" className="btn !border-amber-400/50 !py-1 text-xs !text-amber-200 hover:!bg-amber-400/10" onClick={() => onCall(id)} aria-label={`Llamar a ${names.get(id)}`}>
+                        <Flag className="h-3.5 w-3" /> Llamar
+                      </button>
+                    </div>
+                  );
+                })}
+                <p className="text-[11px] text-slate-500">Con {CALLS_TO_DQ} llamados sin presentarse, el jugador queda descalificado (DQ).</p>
+              </div>
+            )}
             {m.status === 'ready' && (onStart || onStop) && (
               <div className={`flex items-center gap-2 rounded-xl border p-3 ${live ? 'border-amber-400/60 bg-amber-400/10' : 'border-slate-800'}`}>
                 {live ? (

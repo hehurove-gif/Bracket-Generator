@@ -61,8 +61,56 @@ Problema original: cada fila de jugador era «agarrable» siempre, así que arra
 | F1-M-01 | En un celular/tableta real, con «Mover jugadores» activo: pulsación larga sobre un nombre lo arrastra; con el modo apagado, el dedo mueve el lienzo desde cualquier punto |
 | F1-M-02 | En pantalla completa el botón «Mover jugadores» sigue visible en la barra |
 
-### Resultado de la última ejecución
+### Fase 2 — Banderitas de llamados (3 llamados = DQ)
+
+Regla: en un partido listo y sin iniciar, cada «Llamar» a un jugador suma una banderita (🚩) en su fila. Al 3.er llamado sin presentarse queda descalificado (DQ): pierde ese partido por forfeit y los que le falten, y el rival avanza. El 3.er llamado pide confirmación; «−» quita una banderita por error; «Reincorporar» revierte el DQ y borra sus banderitas.
+
+### Automatizadas — motor (`tests/calls.test.js`)
+
+| ID | Qué verifica |
+|---|---|
+| F2-01 | Cada llamado suma una banderita solo al jugador llamado; con 2 no hay DQ |
+| F2-02 | El 3.er llamado descalifica: forfeit, rival avanza y las 3 banderitas quedan visibles |
+| F2-03 | `CALLS_TO_DQ` es 3 |
+| F2-04 | No se llama a quien no está en el partido, no existe, ni en partidos pendientes |
+| F2-05 | No se llama en partidos terminados, con BYE ni ya en juego |
+| F2-06 | Tras el DQ el partido ya no admite más llamados |
+| F2-07 | `uncallPlayer` quita una banderita (mínimo 0) y no aplica a un partido ya perdido |
+| F2-08 | Reincorporar reinicia banderitas y reabre el partido |
+| F2-09 | Si cambian los jugadores del partido, los llamados se reinician |
+| F2-10 | Si el partido termina por marcador, las banderitas desaparecen |
+| F2-11 | Reiniciar el torneo borra los llamados |
+| F2-12 | Formato compacto: sin llamados no cambia (enlaces anteriores iguales); con llamados viaja y se restaura |
+| F2-13 | Un DQ por llamados sobrevive a guardar/restaurar |
+| F2-14 | Datos inválidos en `c` se ignoran sin romper la carga |
+| F2-15 | Un contador mayor a 3 en un archivo se limita a 3 |
+| F2-16 | Los llamados sobreviven al enlace compartido |
+| F2-17 | Torneos guardados sin el campo `calls` siguen resolviendo |
+| F2-18 | Round robin y suizo: el 3.er llamado descalifica |
+| F2-19 | No muta el torneo recibido |
+
+### Automatizadas — interfaz (`tests/ui/fase2.ui.mjs`)
+
+| ID | Qué verifica |
+|---|---|
+| F2-UI-01 | El marcador muestra «Llamados a estación» con un botón por jugador |
+| F2-UI-02 | Cada llamado pone una banderita en la tarjeta del jugador llamado |
+| F2-UI-03 | El 3.er llamado pide confirmación, descalifica y avanza al rival |
+| F2-UI-04 | Si se rechaza la confirmación no cambia nada |
+| F2-UI-05 | El botón «−» quita una banderita (y se deshabilita en 0) |
+| F2-UI-06 | Con el match en juego ya no se ofrecen llamados |
+| F2-UI-07 | Las banderitas se guardan: sobreviven a recargar |
+| F2-UI-08 | «Reincorporar» quita banderitas y el partido vuelve a poder iniciarse |
+| F2-UI-09 | Funciona también en listas de partidos (round robin) |
+| F2-UI-10 | Nombre largo + 3 banderitas + DQ: la fila no se desborda |
+| F2-UI-11 | Sin errores de consola |
+
+### Manuales
+
+| ID | Qué verificar |
+|---|---|
+| F2-M-01 | En celular, los botones «Llamar» y «−» del marcador se pulsan cómodamente |
 
 ## Resultado de la última ejecución
 
-- Fase 1: `npm test` 67/67 · `npm run test:ui` 13/13 (verificado además que F1-UI-02 reproduce el bug en el código anterior).
+- Fase 1 y Fase 2 (plan de Fase 1 re-ejecutado completo): `npm test` 86/86 · `npm run test:ui` 24/24.

@@ -11,6 +11,7 @@ export const MAX_PLAYERS = 128;
 export const BYE = 'BYE';
 export const BEST_OF_OPTIONS = [3, 5, 7];
 export const LATE_FROM = ['quarters', 'semis', 'final'];
+export const CALLS_TO_DQ = 3; // llamados sin presentarse que descalifican
 const LATE_ROUNDS = { quarters: 3, semis: 2, final: 1 }; // rondas (desde el final de winners) que cuentan como avanzadas
 
 export const DEFAULT_SETTINGS = {
@@ -254,6 +255,8 @@ export function resolve(t, play = null) {
     m.draw = false;
     const prevLive = m.live || null; // «en juego»: solo se conserva mientras el partido siga listo con los mismos jugadores
     m.live = null;
+    const prevCalls = m.calls || null; // llamados por jugador: solo valen mientras el partido tenga a esos jugadores
+    m.calls = null;
 
     let a;
     let b;
@@ -300,6 +303,10 @@ export function resolve(t, play = null) {
     if (m.rec && (m.rec.a !== a || m.rec.b !== b)) clearScores(m); // cambió quién juega: el marcador ya no vale
     m.status = 'ready';
     if (prevLive && prevLive.a === a && prevLive.b === b) m.live = prevLive;
+    if (prevCalls) {
+      const kept = Object.fromEntries([a, b].filter((id) => prevCalls[id] > 0).map((id) => [id, Math.min(prevCalls[id], CALLS_TO_DQ)]));
+      if (Object.keys(kept).length) m.calls = kept;
+    }
     const dqA = dq.has(a);
     const dqB = dq.has(b);
     if (play && m.scoreA == null && !dqA && !dqB) play(m); // simulación: se juega en esta misma pasada
@@ -324,6 +331,7 @@ export function resolve(t, play = null) {
       m.loser = dqA ? a : b;
     }
     if (m.status !== 'ready') m.live = null; // terminado (o decidido por forfeit): ya no está en juego
+    if (m.status === 'done' && !m.forfeit) m.calls = null; // los llamados solo se conservan si el partido se decidió por forfeit
   }
   return t;
 }
@@ -366,6 +374,47 @@ export function stopMatch(t, matchId) {
 
 export const isLive = (m) => m.status === 'ready' && !!m.live;
 
+/* ---------- llamados (banderitas) ---------- */
+
+/* Cuántas veces se ha llamado a `playerId` en el partido `m`. */
+export const callsOf = (m, playerId) => m.calls?.[playerId] ?? 0;
+
+/* Llama a un jugador a su estación. Cada llamado suma una banderita; al llegar a CALLS_TO_DQ queda descalificado
+   (DQ) con este partido perdido por forfeit y los que le falten. Solo cuenta mientras el partido está listo y
+   sin iniciar (si ya está en juego, el jugador se presentó). Devuelve `t` sin cambios si no aplica. */
+export function callPlayer(t, matchId, playerId) {
+  const next = clone(t);
+  resolve(next);
+  const m = next.matches.find((x) => x.id === matchId);
+  if (!m || m.status !== 'ready' || m.live) return t;
+  if (playerId !== m.a && playerId !== m.b) return t;
+  if (!next.players.some((p) => p.id === playerId) || (next.dq || []).includes(playerId)) return t;
+  const n = Math.min(callsOf(m, playerId) + 1, CALLS_TO_DQ);
+  m.calls = { ...(m.calls || {}), [playerId]: n };
+  resolve(next);
+  return n >= CALLS_TO_DQ ? setDQ(next, playerId, true, matchId) : next;
+}
+
+/* Quita una banderita (por si se llamó por error). No aplica a un partido ya perdido por forfeit: ahí se usa
+   «Reincorporar». */
+export function uncallPlayer(t, matchId, playerId) {
+  const next = clone(t);
+  const m = next.matches.find((x) => x.id === matchId);
+  if (!m || m.status !== 'ready' || !m.calls?.[playerId]) return t;
+  m.calls[playerId] -= 1;
+  return resolve(next);
+}
+
+/* Restaura el contador de llamados al cargar un torneo guardado/compartido (sin disparar el DQ). */
+export function restoreCalls(t, matchId, playerId, n) {
+  if (!Number.isInteger(n) || n < 1) return t;
+  const next = clone(t);
+  const m = next.matches.find((x) => x.id === matchId);
+  if (!m || (playerId !== m.a && playerId !== m.b)) return t;
+  m.calls = { ...(m.calls || {}), [playerId]: Math.min(n, CALLS_TO_DQ) };
+  return resolve(next);
+}
+
 export function clearMatch(t, matchId) {
   const next = clone(t);
   const m = next.matches.find((x) => x.id === matchId);
@@ -386,6 +435,7 @@ export function setDQ(t, playerId, on = true, matchId = null) {
     const m = next.matches.find((x) => x.id === matchId);
     if (m) clearScores(m);
   }
+  if (!on) next.matches.forEach((m) => { if (m.calls) delete m.calls[playerId]; }); // reincorporado: empieza sin llamados
   return resolve(next);
 }
 
@@ -397,6 +447,7 @@ export function resetResults(t) {
   next.matches.forEach((m) => {
     clearScores(m);
     m.live = null;
+    m.calls = null;
   });
   if (next.format === 'swiss') next.matches = next.matches.filter((m) => m.round === 1);
   return resolve(next);
