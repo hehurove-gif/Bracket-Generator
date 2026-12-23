@@ -116,7 +116,7 @@ test('F2-UI-08 «Reincorporar» a un descalificado por llamados quita sus bander
   await openMatch(page, 'W1-1');
   for (let i = 0; i < 3; i++) await call(page, 'Jugador 8');
   await page.waitForFunction(() => !document.querySelector('[role="dialog"]'));
-  await clickButton(page, '👥', 'body');
+  await clickButton(page, 'Jugadores / DQ', 'body');
   await page.waitForSelector('[aria-label="Jugadores"]');
   await clickButton(page, 'Reincorporar', '[aria-label="Jugadores"]');
   await page.waitForFunction(() => !document.querySelector('[aria-label="Jugadores"]') || true);

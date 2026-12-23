@@ -1,4 +1,5 @@
 import { useEffect, useRef } from 'react';
+import Icon from './Icon.jsx';
 
 /* Lista de jugadores con DQ / Reincorporar (sirve también para descalificar a alguien que no llegó,
    antes de que le toque jugar). `onDQ(jugador, on)` devuelve true si se aplicó. */
@@ -18,7 +19,7 @@ export default function PlayersModal({ t, names, seeds, colors, onDQ, onEdit, on
       <div ref={ref} tabIndex={-1} role="dialog" aria-modal="true" aria-label="Jugadores" className="card flex max-h-[85vh] w-full max-w-md flex-col gap-3 outline-none">
         <div className="flex items-center justify-between">
           <h2 className="text-lg uppercase tracking-wide text-cyan-300">Jugadores ({t.players.length}{dq.size ? ` · ${dq.size} DQ` : ''})</h2>
-          <button type="button" className="btn btn-ghost !px-2" onClick={onClose} aria-label="Cerrar">✕</button>
+          <button type="button" className="btn btn-ghost !px-2" onClick={onClose} aria-label="Cerrar"><Icon name="close" /></button>
         </div>
         <ul className="min-h-0 flex-1 space-y-1 overflow-y-auto pr-1">
           {t.players.map((p) => {
@@ -39,7 +40,7 @@ export default function PlayersModal({ t, names, seeds, colors, onDQ, onEdit, on
         </ul>
         <div className="flex items-center gap-2 border-t border-slate-800 pt-3">
           <p className="min-w-0 flex-1 text-xs text-slate-500">¿Falta alguien o hay que cambiar el seeding?</p>
-          <button type="button" className="btn" onClick={() => { onClose(); onEdit(); }}>✎ Editar torneo</button>
+          <button type="button" className="btn" onClick={() => { onClose(); onEdit(); }}><Icon name="edit" /> Editar torneo</button>
         </div>
       </div>
     </div>

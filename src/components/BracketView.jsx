@@ -2,6 +2,7 @@ import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } fr
 import { CARD_W, computeLayout } from '../lib/layout.js';
 import { playerAt, slotOf } from '../lib/engine.js';
 import MatchCard from './MatchCard.jsx';
+import Icon from './Icon.jsx';
 
 const MIN_K = 0.15;
 const MAX_K = 2.2;
@@ -9,7 +10,7 @@ const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
 
 /* Lienzo del bracket: se arrastra para moverlo, rueda / pellizco / botones para el zoom,
    y se puede pasar a pantalla completa (útil para proyectarlo o para stream). */
-/* `onSwap` habilita el arrastre de nombres, pero solo cuando se activa «✥ Mover jugadores» (apagado por defecto):
+/* `onSwap` habilita el arrastre de nombres, pero solo cuando se activa «Mover jugadores» (apagado por defecto):
    así el lienzo siempre se puede mover desde cualquier punto, incluso encima de una tarjeta, y un arrastre
    accidental nunca deja la interfaz «agarrada». Con el modo activo, agarra a un jugador en cualquier ronda donde
    aparezca y suéltalo sobre otro jugador (también en cualquier ronda) o sobre un lugar de BYE: se intercambian sus
@@ -266,7 +267,7 @@ export default function BracketView({ t, names, seeds, colors, hl, setHl, onOpen
             onClick={toggleMove}
             title="Activa este modo para arrastrar un nombre sobre otro y cambiarlos de lugar. Apagado, el lienzo se mueve desde cualquier punto."
           >
-            <span aria-hidden="true">✥</span> Mover jugadores{moveMode ? ': activado' : ''}
+            <Icon name="move" /> Mover jugadores{moveMode ? ': activado' : ''}
           </button>
         )}
         <button type="button" className="btn btn-ghost !px-2.5" onClick={() => zoomBy(1 / 1.25)} aria-label="Alejar">−</button>
@@ -274,7 +275,7 @@ export default function BracketView({ t, names, seeds, colors, hl, setHl, onOpen
         <button type="button" className="btn btn-ghost !px-2.5" onClick={() => zoomBy(1.25)} aria-label="Acercar">+</button>
         <button type="button" className="btn btn-ghost" onClick={fit}>Ajustar</button>
         <button type="button" className="btn btn-ghost" onClick={toggleFull} aria-label={full ? 'Salir de pantalla completa' : 'Pantalla completa'}>
-          <span aria-hidden="true">⛶</span>
+          <Icon name="full" />
           <span className="hidden sm:inline">{full ? 'Salir' : 'Pantalla completa'}</span>
         </button>
       </div>

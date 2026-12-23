@@ -5,6 +5,7 @@ import { FORMAT_LABEL, boLabel, download, isElimination, maps } from '../lib/hel
 import TournamentBody from './TournamentBody.jsx';
 import ScoreModal from './ScoreModal.jsx';
 import PlayersModal from './PlayersModal.jsx';
+import Icon from './Icon.jsx';
 
 export default function TournamentView({ item, onChange, onBack, onEdit }) {
   const t = item.t;
@@ -115,11 +116,11 @@ export default function TournamentView({ item, onChange, onBack, onEdit }) {
           </div>
           <span className="font-mono text-xs text-slate-400">{prog.done}/{prog.total}{t.format === 'swiss' && !isFinished(t) ? '+' : ''}</span>
         </div>
-        <button type="button" className="btn" onClick={onEdit} disabled={!!sim} title="Volver a la configuración: agregar o quitar jugadores, seeding, formato">✎ Editar torneo</button>
-        <button type="button" className="btn" onClick={() => setPlayersOpen(true)} disabled={!!sim}>👥 Jugadores / DQ</button>
-        <button type="button" className="btn" onClick={() => setSim(autoPlay(t, { upsets }))} disabled={isFinished(t) || !!sim}>🎲 Simular lo que falta</button>
-        <button type="button" className="btn" onClick={share}>🔗 Compartir enlace</button>
-        <button type="button" className="btn" onClick={() => download(`${t.name.replace(/[^\w-]+/g, '_') || 'torneo'}.bracket.json`, JSON.stringify(toCompact(t)))}>⬇ Exportar</button>
+        <button type="button" className="btn" onClick={onEdit} disabled={!!sim} title="Volver a la configuración: agregar o quitar jugadores, seeding, formato"><Icon name="edit" /> Editar torneo</button>
+        <button type="button" className="btn" onClick={() => setPlayersOpen(true)} disabled={!!sim}><Icon name="users" /> Jugadores / DQ</button>
+        <button type="button" className="btn" onClick={() => setSim(autoPlay(t, { upsets }))} disabled={isFinished(t) || !!sim}><Icon name="dice" /> Simular lo que falta</button>
+        <button type="button" className="btn" onClick={share}><Icon name="link" /> Compartir enlace</button>
+        <button type="button" className="btn" onClick={() => download(`${t.name.replace(/[^\w-]+/g, '_') || 'torneo'}.bracket.json`, JSON.stringify(toCompact(t)))}><Icon name="download" /> Exportar</button>
         <button type="button" className="btn" onClick={reset}>Reiniciar</button>
       </div>
 
@@ -128,7 +129,7 @@ export default function TournamentView({ item, onChange, onBack, onEdit }) {
       {undo && (
         <p role="status" className="flex flex-wrap items-center gap-3 rounded-lg border border-cyan-400/30 bg-cyan-400/10 px-3 py-2 text-sm text-cyan-200">
           Bracket modificado: {undo.label}
-          <button type="button" className="btn !py-0.5" onClick={undoSwap}>↶ Deshacer</button>
+          <button type="button" className="btn !py-0.5" onClick={undoSwap}><Icon name="undo" /> Deshacer</button>
           <button type="button" className="btn btn-ghost !py-0.5" onClick={() => setUndo(null)}>Listo</button>
         </p>
       )}

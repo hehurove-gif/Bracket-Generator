@@ -126,6 +126,7 @@ Fuente de los tokens: `css/style.css` de KOA eSports (`--void #0a0a0d`, `--panel
 | F3-05 | Barlow Condensed (títulos) e Inter (cuerpo) |
 | F3-06 | No quedan colores de la paleta anterior fuera de Tailwind |
 | F3-07 | `theme-color` del navegador = fondo KOA |
+| F3-08 | Sin emojis en la interfaz: los iconos son SVG planos (`src/components/Icon.jsx`) |
 
 ### Automatizadas — interfaz (`tests/ui/fase3.ui.mjs`)
 
@@ -143,8 +144,9 @@ Fuente de los tokens: `css/style.css` de KOA eSports (`--void #0a0a0d`, `--panel
 | ID | Qué verificar |
 |---|---|
 | F3-M-01 | Revisión visual de inicio, bracket y marcador en celular y escritorio |
+| F3-M-03 | Los iconos planos (dado, jugadores, enlace, descargar, lápiz, medallas) se ven nítidos y del color del botón |
 | F3-M-02 | Los colores por jugador (arcoíris funcional) siguen distinguiéndose sobre el fondo oscuro |
 
 ## Resultado de la última ejecución
 
-- Fases 1, 2 y 3 (planes anteriores re-ejecutados completos): `npm test` 93/93 · `npm run test:ui` 30/30.
+- Fases 1, 2 y 3 (planes anteriores re-ejecutados completos): `npm test` 94/94 · `npm run test:ui` 30/30.

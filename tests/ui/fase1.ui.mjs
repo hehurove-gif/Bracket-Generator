@@ -113,7 +113,7 @@ test('F1-UI-08 clic en una tarjeta (sin arrastrar) abre el marcador', { skip }, 
   await context.close();
 });
 
-test('F1-UI-09 «▶ Iniciar» en la tarjeta pone el partido en juego sin abrir el marcador', { skip }, async () => {
+test('F1-UI-09 «Iniciar» en la tarjeta pone el partido en juego sin abrir el marcador', { skip }, async () => {
   const { page, context } = await openTournament(app, make());
   const total = await page.$$eval('[data-start]', (n) => n.length);
   assert.equal(total, 4, 'los 4 partidos de primera ronda se pueden iniciar');

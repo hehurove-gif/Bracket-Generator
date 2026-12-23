@@ -2,6 +2,7 @@ import { useDeferredValue, useMemo, useState } from 'react';
 import { BEST_OF_OPTIONS, DEFAULT_SETTINGS, FORMATS, MAX_PLAYERS, MIN_PLAYERS, autoPlay, createTournament, mulberry32, shuffle, swissRoundCount, validate } from '../lib/engine.js';
 import { FORMAT_DESC, FORMAT_LABEL, isElimination, playerColor } from '../lib/helpers.js';
 import TournamentBody from './TournamentBody.jsx';
+import Icon from './Icon.jsx';
 
 const linesOf = (text) => text.split('\n').map((l) => l.trim()).filter(Boolean);
 
@@ -226,7 +227,7 @@ export default function Setup({ onSubmit, onCancel, initial = null, warning = nu
           </div>
           <textarea id="players" className="field h-28 resize-y font-mono" value={text} placeholder={'Uno por línea (pega la lista).\nEl orden es el seeding: el primero es el seed 1.'} onChange={(e) => setText(e.target.value)} />
           <div className="flex flex-wrap gap-2">
-            <button type="button" className="btn" disabled={names.length < 2} onClick={() => setNames(shuffle(names))}>🎲 Mezclar (seeding aleatorio)</button>
+            <button type="button" className="btn" disabled={names.length < 2} onClick={() => setNames(shuffle(names))}><Icon name="dice" /> Mezclar (seeding aleatorio)</button>
             <button type="button" className="btn" disabled={names.length < 2} onClick={() => setNames([...names].sort((a, b) => a.localeCompare(b, 'es')))}>A–Z</button>
             <button type="button" className="btn" disabled={names.length < 2} onClick={() => setNames([...names].reverse())}>Invertir</button>
           </div>
@@ -241,12 +242,12 @@ export default function Setup({ onSubmit, onCancel, initial = null, warning = nu
                   onDrop={() => { if (dragFrom != null) move(dragFrom, i); setDragFrom(null); }}
                   className="flex items-center gap-2 rounded-lg border border-slate-800 bg-slate-950/50 px-2 py-1 text-sm"
                 >
-                  <span className="cursor-grab text-slate-600" aria-hidden="true">⠿</span>
+                  <span className="cursor-grab text-slate-600" aria-hidden="true"><Icon name="grip" /></span>
                   <span className="w-6 text-right font-mono text-xs text-slate-500">{i + 1}</span>
                   <span className="min-w-0 flex-1 truncate font-medium" style={{ color: playerColor(i) }}>{n}</span>
                   <button type="button" className="btn btn-ghost !px-1.5 !py-0" onClick={() => move(i, i - 1)} disabled={i === 0} aria-label={`Subir ${n}`}>↑</button>
                   <button type="button" className="btn btn-ghost !px-1.5 !py-0" onClick={() => move(i, i + 1)} disabled={i === names.length - 1} aria-label={`Bajar ${n}`}>↓</button>
-                  <button type="button" className="btn btn-ghost !px-1.5 !py-0 text-red-300" onClick={() => setNames(names.filter((_, j) => j !== i))} aria-label={`Quitar ${n}`}>✕</button>
+                  <button type="button" className="btn btn-ghost !px-1.5 !py-0 text-red-300" onClick={() => setNames(names.filter((_, j) => j !== i))} aria-label={`Quitar ${n}`}><Icon name="close" className="h-3.5 w-3.5" /></button>
                 </li>
               ))}
             </ol>
@@ -274,7 +275,7 @@ export default function Setup({ onSubmit, onCancel, initial = null, warning = nu
                 <input type="range" min={0} max={1} step={0.05} value={upsets} onChange={(e) => setUpsets(Number(e.target.value))} className="accent-violet-400" />
                 <span className="w-9 font-mono">{Math.round(upsets * 100)}%</span>
               </label>
-              <button type="button" className="btn" onClick={() => setSimSeed((s) => s + 1)}>🎲 Simular otra vez</button>
+              <button type="button" className="btn" onClick={() => setSimSeed((s) => s + 1)}><Icon name="dice" /> Simular otra vez</button>
             </>
           )}
           <p className="basis-full text-xs text-slate-500">

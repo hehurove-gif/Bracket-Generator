@@ -1,7 +1,7 @@
 /* Fase 3 — paleta KOA: los tokens salen de koa-hub.com/esports (css/style.css) y los textos cumplen contraste AA. */
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
+import { readFileSync, readdirSync } from 'node:fs';
 import config from '../tailwind.config.js';
 
 const c = config.theme.extend.colors;
@@ -50,4 +50,16 @@ test('F3-06 no quedan colores de la paleta anterior (cian, violeta, azul pizarra
 
 test('F3-07 el theme-color del navegador es el fondo KOA', () => {
   assert.match(readFileSync(new URL('../index.html', import.meta.url), 'utf8'), /name="theme-color" content="#0a0a0d"/);
+});
+
+test('F3-08 la interfaz no usa emojis: los iconos son SVG planos', () => {
+  // Se permiten flechas de texto (← ↑ → ↓ ↔) y puntos (●); todo lo demás con aspecto de emoji se rechaza.
+  const rx = /[\u{1F000}-\u{1FFFF}\u2196-\u21FF\u2600-\u27BF\u2B00-\u2BFF\u25B6\uFE0F]/u;
+  const sueltos = [];
+  for (const f of readdirSync(new URL('../src/components/', import.meta.url))) {
+    readFileSync(new URL(`../src/components/${f}`, import.meta.url), 'utf8').split('\n').forEach((l, i) => {
+      if (rx.test(l.replace(/\/\*.*?\*\//g, ''))) sueltos.push(`${f}:${i + 1}`);
+    });
+  }
+  assert.deepEqual(sueltos, []);
 });

@@ -2,6 +2,7 @@ import { memo } from 'react';
 import { BYE, CALLS_TO_DQ, callsOf, isLive } from '../lib/engine.js';
 import { Flags } from './Flag.jsx';
 import { CARD_H, CARD_W } from '../lib/layout.js';
+import Icon from './Icon.jsx';
 
 function slotLabel(src, m) {
   if (m.reset) return 'Si gana losers';
@@ -91,7 +92,7 @@ function MatchCard({ m, names, seeds, colors, hlA, hlB, setHl, onOpen, onStart, 
               onClick={(e) => { e.stopPropagation(); onStart(m); }}
               className="cursor-pointer rounded bg-cyan-500 px-1.5 font-bold text-slate-950 hover:bg-cyan-300"
             >
-              ▶ Iniciar
+              <Icon name="play" className="h-2.5 w-2.5" /> Iniciar
             </span>
           ) : (
             <span className="text-cyan-300">● por jugar</span>

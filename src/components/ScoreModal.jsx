@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { CALLS_TO_DQ, callsOf, isLive } from '../lib/engine.js';
 import Flag from './Flag.jsx';
+import Icon from './Icon.jsx';
 
 /* Tiempo transcurrido desde `at` (ms) como m:ss; se refresca cada segundo mientras haya un inicio. */
 function useElapsed(at) {
@@ -78,7 +79,7 @@ export default function ScoreModal({ m, t, names, seeds, colors, onSave, onClear
             Partido {m.id}
             {bestOf > 1 && <span className="ml-2 text-slate-500">Bo{bestOf}</span>}
           </h2>
-          <button type="button" className="btn btn-ghost !px-2" onClick={onClose} aria-label="Cerrar">✕</button>
+          <button type="button" className="btn btn-ghost !px-2" onClick={onClose} aria-label="Cerrar"><Icon name="close" /></button>
         </div>
 
         {forfeiter ? (
@@ -136,7 +137,7 @@ export default function ScoreModal({ m, t, names, seeds, colors, onSave, onClear
                 ) : (
                   <>
                     <p className="min-w-0 flex-1 text-xs text-slate-400">Cuando los dos jugadores estén listos en su estación.</p>
-                    <button type="button" className="btn btn-primary" onClick={onStart}>▶ Iniciar match</button>
+                    <button type="button" className="btn btn-primary" onClick={onStart}><Icon name="play" /> Iniciar match</button>
                   </>
                 )}
               </div>
